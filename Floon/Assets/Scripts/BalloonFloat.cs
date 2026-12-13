@@ -24,6 +24,8 @@ public class BalloonFloat : MonoBehaviour
     private Quaternion homeRotation;
     private float phase;
     private Coroutine returnRoutine;
+    private InteractionLayerMask originalLayers;   // 프리팹에 설정된 레이어 (Default + Balloon)
+    private InteractionLayerMask returningLayers;  // 돌아가는 동안 쓸 레이어 (Default만)
 
     private void Awake()
     {
@@ -32,6 +34,8 @@ public class BalloonFloat : MonoBehaviour
         homePosition = transform.position;
         homeRotation = transform.rotation;
         phase = Random.Range(0f, Mathf.PI * 2f);        // 풍선마다 흔들리는 타이밍을 다르게
+        originalLayers = grab.interactionLayers;
+        returningLayers = InteractionLayerMask.GetMask("Default"); // 손으로는 잡히지만 소켓(Balloon 전용)은 무시
     }
 
     private void OnEnable()
@@ -44,6 +48,12 @@ public class BalloonFloat : MonoBehaviour
     {
         grab.selectEntered.RemoveListener(OnGrabbed);
         grab.selectExited.RemoveListener(OnReleased);
+
+        if (returnRoutine != null)
+        {
+            returnRoutine = null;
+            grab.interactionLayers = originalLayers;
+        }
     }
 
     private void Update()
@@ -70,11 +80,14 @@ public class BalloonFloat : MonoBehaviour
         {
             StopCoroutine(returnRoutine);
             returnRoutine = null;
+            grab.interactionLayers = originalLayers;   // 돌아가다 다시 잡히면 소켓에 꽂을 수 있게 복구
         }
     }
 
     private void OnReleased(SelectExitEventArgs args)
     {
+        if (!isActiveAndEnabled) return;
+
         returnRoutine = StartCoroutine(ReturnHomeIfLoose());
     }
 
@@ -90,6 +103,7 @@ public class BalloonFloat : MonoBehaviour
         }
 
         rb.linearVelocity = Vector3.zero;
+        grab.interactionLayers = returningLayers;      // 돌아가는 길에 소켓에 걸리지 않게
         rb.angularVelocity = Vector3.zero;
 
         while (Vector3.Distance(rb.position, homePosition) > 0.002f)
@@ -102,6 +116,7 @@ public class BalloonFloat : MonoBehaviour
 
         rb.MovePosition(homePosition);
         rb.MoveRotation(homeRotation);
+        grab.interactionLayers = originalLayers; // 집에 도착하면 다시 소켓에 꽂을 수 있게 복구
         returnRoutine = null;
     }
 }
