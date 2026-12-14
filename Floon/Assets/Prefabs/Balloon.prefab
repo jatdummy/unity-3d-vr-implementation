@@ -499,6 +499,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Balloon
   lift: 1
   label: {fileID: 5457092500467829457}
+  bodyRenderer: {fileID: 5731510511641944334}
 --- !u!114 &2095434098549400033
 MonoBehaviour:
   m_ObjectHideFlags: 0

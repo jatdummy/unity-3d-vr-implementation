@@ -51,6 +51,12 @@ public class BalancePuzzle : MonoBehaviour
     {
         Recalculate();
     }
+    public void SetRequiredLift(int value)
+    {
+        requiredLift = value;
+        IsSolved = false;
+        Recalculate();
+    }
 
     public void Recalculate()
     {

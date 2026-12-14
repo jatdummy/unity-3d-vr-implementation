@@ -12,6 +12,10 @@ public class BalanceSlot : MonoBehaviour
     [SerializeField] private AudioSource insertSound;  // 꽂힐 때 소리 
 
     public Vector2Int GridPos => gridPos;
+    public void SetGridPos(Vector2Int value)
+    {
+        gridPos = value;
+    }
     public Balloon Current { get; private set; }     // 꽂힌 풍선 (없으면 null)
 
     //  BalancePuzzle이 구독해서 다시 계산하는 데 사용

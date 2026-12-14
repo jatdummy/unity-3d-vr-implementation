@@ -7,6 +7,7 @@ public class Balloon : MonoBehaviour
     // 풍선 숫자
     [SerializeField] private int lift = 1;
     [SerializeField] private TMP_Text label;
+    [SerializeField] private Renderer bodyRenderer;  // 색을 바꿀 대상
 
     public int Lift => lift;
 
@@ -27,6 +28,13 @@ public class Balloon : MonoBehaviour
         RefreshLabel();
     }
 
+    public void SetMaterial(Material material)
+    {
+        if (bodyRenderer != null)
+        {
+            bodyRenderer.sharedMaterial = material;
+        }
+    }
     private void RefreshLabel()
     {
         if (label != null)

@@ -86,7 +86,9 @@ public class BalloonFloat : MonoBehaviour
 
     private void OnReleased(SelectExitEventArgs args)
     {
-        if (!isActiveAndEnabled) return;
+        // 풍선을 끄는 중(SetActive(false))에도 놓기 이벤트가 오는데, 이때 isActiveAndEnabled는 아직 true라서
+        // 게임 오브젝트가 실제로 켜져 있는지도 함께 확인한다
+        if (!isActiveAndEnabled || !gameObject.activeInHierarchy) return;
 
         returnRoutine = StartCoroutine(ReturnHomeIfLoose());
     }
