@@ -24,7 +24,6 @@ public class BoardGrid : MonoBehaviour
         return new Vector3((grid.x - 2) * CellSize, height, (2 - grid.y) * CellSize);
     }
 
-    // 인스펙터의 컴포넌트 메뉴(⋮)에서 실행하는 에디터용 기능
     [ContextMenu("Build Cells")]
     private void BuildCells()
     {

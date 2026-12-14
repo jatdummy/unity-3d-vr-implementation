@@ -9,11 +9,12 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 public class BalanceSlot : MonoBehaviour
 {
     [SerializeField] private Vector2Int gridPos;     // 이 칸의 격자 좌표
+    [SerializeField] private AudioSource insertSound;  // 꽂힐 때 소리 
 
     public Vector2Int GridPos => gridPos;
     public Balloon Current { get; private set; }     // 꽂힌 풍선 (없으면 null)
 
-    // 6단계의 BalancePuzzle이 구독해서 다시 계산하는 데 사용
+    //  BalancePuzzle이 구독해서 다시 계산하는 데 사용
     public event Action<BalanceSlot> Changed;
 
     private XRSocketInteractor socket;
@@ -40,6 +41,7 @@ public class BalanceSlot : MonoBehaviour
         Current = args.interactableObject.transform.GetComponent<Balloon>();
         int lift = Current != null ? Current.Lift : 0;
         Debug.Log($"[BalanceSlot] {gridPos} 칸에 부력 {lift} 풍선이 꽂힘");
+        if (insertSound != null) insertSound.Play();
         Changed?.Invoke(this);
     }
 

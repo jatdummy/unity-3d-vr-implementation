@@ -74,7 +74,7 @@ public class BalancePuzzle : MonoBehaviour
         bool solved = total == requiredLift && torque == Vector2Int.zero;
         Debug.Log($"[BalancePuzzle] 부력 합 {total}/{requiredLift}, 가로 토크 {torque.x}, 세로 토크 {torque.y}");
 
-        // 상태가 바뀌는 순간에만 알린다 (같은 성공을 여러 번 알리지 않게)
+        // 상태가 바뀌는 순간에만 알림
         if (solved && !IsSolved)
         {
             IsSolved = true;
