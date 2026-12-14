@@ -93,8 +93,8 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
-  m_LightingSettings: {fileID: 0}
+  m_LightingDataAsset: {fileID: 112000000, guid: 51eeeb22c2a671d429248ddaff9ab9ea, type: 2}
+  m_LightingSettings: {fileID: 4890085278179872738, guid: f970c2f0263d5f3458050bcfff7dc9ff, type: 2}
 --- !u!196 &4
 NavMeshSettings:
   serializedVersion: 2
@@ -1723,10 +1723,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 393018258}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 210, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 257, y: -60}
+  m_SizeDelta: {x: 210, y: 88}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &498364220
 MonoBehaviour:
@@ -2398,7 +2398,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 5
   m_IsActive: 1
 --- !u!65 &670942394
 BoxCollider:
@@ -2527,10 +2527,10 @@ RectTransform:
   - {fileID: 1994280872}
   m_Father: {fileID: 393018258}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 150, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 453, y: -60}
+  m_SizeDelta: {x: 150, y: 88}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &698082397
 MonoBehaviour:
@@ -4202,6 +4202,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 55c1546e5eaa22240b083e778ced99df, type: 2}
   - {fileID: 11400000, guid: a4a122b08141d0646bb0a9a580b13a8f, type: 2}
   - {fileID: 11400000, guid: 2e599f9040bee164ea4ec864c5a972e4, type: 2}
+  - {fileID: 11400000, guid: e1cf49b82c07aac4e81cecb54607ff7a, type: 2}
+  - {fileID: 11400000, guid: 8ba37d2aefbe15f48b62d429dcf1e928, type: 2}
+  - {fileID: 11400000, guid: bdf17d1ab118c934b86156f16c08a7ee, type: 2}
+  - {fileID: 11400000, guid: fedb42b9d9ed2dd4896ba46fba414cff, type: 2}
+  - {fileID: 11400000, guid: c956222837aa92344840ad8680bf3b23, type: 2}
+  - {fileID: 11400000, guid: 350c901ffb94ab14894998ac1ed19817, type: 2}
+  - {fileID: 11400000, guid: a0a336df419b9a4418898ccb945c2f5a, type: 2}
+  - {fileID: 11400000, guid: 2b0ad0796790c8e4b87a73bb9d720068, type: 2}
+  - {fileID: 11400000, guid: 48a0ca4baaba33c4f8679b710a30a20e, type: 2}
   startStage: 0
   nextStageDelay: 1.5
   puzzle: {fileID: 1236719109}
@@ -4622,7 +4631,7 @@ Light:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
-  m_Lightmapping: 4
+  m_Lightmapping: 1
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
   m_BounceIntensity: 1
@@ -5416,7 +5425,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 5
   m_IsActive: 1
 --- !u!64 &1510431197
 MeshCollider:
@@ -10476,6 +10485,75 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7998563423174850227, guid: 9a4123568d6c203489ff711291e8d352, type: 3}
   m_PrefabInstance: {fileID: 1521019961}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1541995105
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1541995107}
+  - component: {fileID: 1541995106}
+  m_Layer: 0
+  m_Name: Light Probes
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!220 &1541995106
+LightProbeGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1541995105}
+  m_Enabled: 1
+  m_SourcePositions:
+  - {x: -1, y: 0.3, z: -0.8}
+  - {x: -1, y: 0.3, z: 0}
+  - {x: -1, y: 0.3, z: 0.8}
+  - {x: -1, y: 1, z: -0.8}
+  - {x: -1, y: 1, z: 0}
+  - {x: -1, y: 1, z: 0.8}
+  - {x: -1, y: 1.7, z: -0.8}
+  - {x: -1, y: 1.7, z: 0}
+  - {x: -1, y: 1.7, z: 0.8}
+  - {x: 0, y: 0.3, z: -0.8}
+  - {x: 0, y: 0.3, z: 0}
+  - {x: 0, y: 0.3, z: 0.8}
+  - {x: 0, y: 1, z: -0.8}
+  - {x: 0, y: 1, z: 0}
+  - {x: 0, y: 1, z: 0.8}
+  - {x: 0, y: 1.7, z: -0.8}
+  - {x: 0, y: 1.7, z: 0}
+  - {x: 0, y: 1.7, z: 0.8}
+  - {x: 1, y: 0.3, z: -0.8}
+  - {x: 1, y: 0.3, z: 0}
+  - {x: 1, y: 0.3, z: 0.8}
+  - {x: 1, y: 1, z: -0.8}
+  - {x: 1, y: 1, z: 0}
+  - {x: 1, y: 1, z: 0.8}
+  - {x: 1, y: 1.7, z: -0.8}
+  - {x: 1, y: 1.7, z: 0}
+  - {x: 1, y: 1.7, z: 0.8}
+  m_Dering: 1
+--- !u!4 &1541995107
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1541995105}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0.6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1545212843
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11287,10 +11365,10 @@ RectTransform:
   - {fileID: 155012980}
   m_Father: {fileID: 393018258}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 120, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 604, y: -60}
+  m_SizeDelta: {x: 120, y: 88}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1986573386
 MonoBehaviour:
@@ -11784,10 +11862,10 @@ RectTransform:
   - {fileID: 1992136962}
   m_Father: {fileID: 393018258}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 120, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 76, y: -60}
+  m_SizeDelta: {x: 120, y: 88}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2031096870
 MonoBehaviour:
@@ -12492,3 +12570,4 @@ SceneRoots:
   - {fileID: 1236719108}
   - {fileID: 1839020156}
   - {fileID: 323035113}
+  - {fileID: 1541995107}

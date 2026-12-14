@@ -44,14 +44,14 @@ public class BalanceSlot : MonoBehaviour
     {
         Current = args.interactableObject.transform.GetComponent<Balloon>();
         int lift = Current != null ? Current.Lift : 0;
-        Debug.Log($"[BalanceSlot] {gridPos} 칸에 부력 {lift} 풍선이 꽂힘");
+        GameLog.Info($"[BalanceSlot] {gridPos} 칸에 부력 {lift} 풍선이 꽂힘");
         if (insertSound != null) insertSound.Play();
         Changed?.Invoke(this);
     }
 
     private void OnBalloonRemoved(SelectExitEventArgs args)
     {
-        Debug.Log($"[BalanceSlot] {gridPos} 칸에서 풍선이 빠짐");
+        GameLog.Info($"[BalanceSlot] {gridPos} 칸에서 풍선이 빠짐");
         Current = null;
         Changed?.Invoke(this);
     }

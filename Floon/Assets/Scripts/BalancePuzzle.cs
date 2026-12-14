@@ -78,19 +78,19 @@ public class BalancePuzzle : MonoBehaviour
         Torque = torque;
 
         bool solved = total == requiredLift && torque == Vector2Int.zero;
-        Debug.Log($"[BalancePuzzle] 부력 합 {total}/{requiredLift}, 가로 토크 {torque.x}, 세로 토크 {torque.y}");
+        GameLog.Info($"[BalancePuzzle] 부력 합 {total}/{requiredLift}, 가로 토크 {torque.x}, 세로 토크 {torque.y}");
 
         // 상태가 바뀌는 순간에만 알림
         if (solved && !IsSolved)
         {
             IsSolved = true;
-            Debug.Log("[BalancePuzzle] 균형 완성! 회수 성공");
+            GameLog.Info("[BalancePuzzle] 균형 완성! 회수 성공");
             onSolved?.Invoke();
         }
         else if (!solved && IsSolved)
         {
             IsSolved = false;
-            Debug.Log("[BalancePuzzle] 균형이 깨짐");
+            GameLog.Info("[BalancePuzzle] 균형이 깨짐");
         }
 
         StateChanged?.Invoke();

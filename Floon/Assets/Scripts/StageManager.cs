@@ -83,6 +83,7 @@ public class StageManager : MonoBehaviour
     {
         foreach (Balloon balloon in spawned)
         {
+            if (balloon == null) continue; // 이미 파괴된 풍선은 건너뜀
             XRGrabInteractable grab = balloon.GetComponent<XRGrabInteractable>();
             if (grab.isSelected)
             {
@@ -99,6 +100,9 @@ public class StageManager : MonoBehaviour
     private IEnumerator GoNextAfterDelay()
     {
         yield return new WaitForSeconds(nextStageDelay);
+
+        // 기다리는 동안 풍선을 뽑아 균형이 깨졌으면 넘어가지 않는다
+        if (!puzzle.IsSolved) yield break;
 
         if (currentIndex < stages.Length - 1)
         {
