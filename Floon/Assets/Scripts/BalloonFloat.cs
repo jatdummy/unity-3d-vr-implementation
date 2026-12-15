@@ -1,124 +1,155 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-// 아무도 잡지 않은 풍선은 제자리에서 둥실거리고,
-// 칸이 아닌 곳에 놓이면 처음 자리(home)로 천천히 돌아간다
-
+// 풍선의 둥실거림과 놓였을 때의 제자리 복귀
 [RequireComponent(typeof(XRGrabInteractable))]
 public class BalloonFloat : MonoBehaviour
 {
+    // 제자리 도착 판정 거리(m)
+    private const float ArriveDistance = 0.002f;
+
+    // 복귀 중 회전 속도(초당 각도)
+    private const float ReturnTurnSpeed = 360f;
+
     [Header("부력 효과")]
-    [SerializeField] private Transform body;            // 흔들 겉모습 (Body)
-    [SerializeField] private float bobHeight = 0.01f;   // 위아래로 흔들리는 폭 (m)
-    [SerializeField] private float bobSpeed = 1.3f;     // 흔들리는 빠르기
+    // 흔들 겉모습(Body)
+    [SerializeField] private Transform _body;
+
+    // 위아래 흔들림 폭(m)
+    [SerializeField] private float _bobHeight = 0.01f;
+
+    // 흔들림 빠르기
+    [SerializeField] private float _bobSpeed = 1.3f;
 
     [Header("제자리로 돌아가기")]
-    [SerializeField] private float returnDelay = 0.2f;  // 놓은 뒤 소켓에 꽂혔는지 기다리는 시간 (초)
-    [SerializeField] private float returnSpeed = 1.5f;  // 돌아가는 속도 (m/s)
+    // 놓은 뒤 소켓에 꽂혔는지 기다리는 시간(초)
+    [SerializeField] private float _returnDelay = 0.2f;
 
-    private XRGrabInteractable grab;
-    private Rigidbody rb;
-    private Vector3 homePosition;
-    private Quaternion homeRotation;
-    private float phase;
-    private Coroutine returnRoutine;
-    private InteractionLayerMask originalLayers;   // 프리팹에 설정된 레이어 (Default + Balloon)
-    private InteractionLayerMask returningLayers;  // 돌아가는 동안 쓸 레이어 (Default만)
+    // 돌아가는 속도(m/s)
+    [SerializeField] private float _returnSpeed = 1.5f;
+
+    private XRGrabInteractable _grab;
+    private Rigidbody _rigidbody;
+    private Vector3 _homePosition;
+    private Quaternion _homeRotation;
+    private float _phase;
+    private Coroutine _returnRoutine;
+
+    // 프리팹에 설정된 레이어(Default + Balloon)
+    private InteractionLayerMask _originalLayers;
+
+    // 복귀 중 레이어(Default만, 소켓 무시)
+    private InteractionLayerMask _returningLayers;
 
     private void Awake()
     {
-        grab = GetComponent<XRGrabInteractable>();
-        rb = GetComponent<Rigidbody>();
-        homePosition = transform.position;
-        homeRotation = transform.rotation;
-        phase = Random.Range(0f, Mathf.PI * 2f);        // 풍선마다 흔들리는 타이밍을 다르게
-        originalLayers = grab.interactionLayers;
-        returningLayers = InteractionLayerMask.GetMask("Default"); // 손으로는 잡히지만 소켓(Balloon 전용)은 무시
+        _grab = GetComponent<XRGrabInteractable>();
+        _rigidbody = GetComponent<Rigidbody>();
+        _homePosition = transform.position;
+        _homeRotation = transform.rotation;
+        // 풍선마다 다른 흔들림 타이밍
+        _phase = Random.Range(0f, Mathf.PI * 2f);
+        _originalLayers = _grab.interactionLayers;
+        _returningLayers = InteractionLayerMask.GetMask("Default");
     }
 
     private void OnEnable()
     {
-        grab.selectEntered.AddListener(OnGrabbed);
-        grab.selectExited.AddListener(OnReleased);
-    }
-
-    private void OnDisable()
-    {
-        grab.selectEntered.RemoveListener(OnGrabbed);
-        grab.selectExited.RemoveListener(OnReleased);
-
-        if (returnRoutine != null)
-        {
-            returnRoutine = null;
-            grab.interactionLayers = originalLayers;
-        }
+        _grab.selectEntered.AddListener(HandleSelectEntered);
+        _grab.selectExited.AddListener(HandleSelectExited);
     }
 
     private void Update()
     {
-        if (body == null) return;
+        if (_body == null) return;
 
-        // 손이나 소켓에 잡혀 있거나 돌아가는 중에는 흔들지 않음
-        bool isIdle = !grab.isSelected && returnRoutine == null;
-        float y = isIdle ? Mathf.Sin(Time.time * bobSpeed + phase) * bobHeight : 0f;
-        body.localPosition = new Vector3(0f, y, 0f);
+        // 잡혀 있거나 복귀 중에는 흔들림 정지
+        bool isIdle = !_grab.isSelected && _returnRoutine == null;
+        float y = isIdle ? Mathf.Sin(Time.time * _bobSpeed + _phase) * _bobHeight : 0f;
+        _body.localPosition = new Vector3(0f, y, 0f);
     }
 
-    // 8단계에서 풍선을 생성한 위치를 새 home으로 정할 때 사용
-    public void SetHome(Vector3 position, Quaternion rotation)
+    private void OnDisable()
     {
-        homePosition = position;
-        homeRotation = rotation;
-    }
+        _grab.selectEntered.RemoveListener(HandleSelectEntered);
+        _grab.selectExited.RemoveListener(HandleSelectExited);
 
-    private void OnGrabbed(SelectEnterEventArgs args)
-    {
-        // 돌아가는 도중에 다시 잡으면 돌아가기를 멈춤
-        if (returnRoutine != null)
+        // 복귀 도중 꺼질 때 레이어 복구
+        if (_returnRoutine != null)
         {
-            StopCoroutine(returnRoutine);
-            returnRoutine = null;
-            grab.interactionLayers = originalLayers;   // 돌아가다 다시 잡히면 소켓에 꽂을 수 있게 복구
+            _returnRoutine = null;
+            _grab.interactionLayers = _originalLayers;
         }
     }
 
-    private void OnReleased(SelectExitEventArgs args)
+    // 생성 위치를 제자리로 지정
+    public void SetHome(Vector3 position, Quaternion rotation)
     {
-        // 풍선을 끄는 중(SetActive(false))에도 놓기 이벤트가 오는데, 이때 isActiveAndEnabled는 아직 true라서
-        // 게임 오브젝트가 실제로 켜져 있는지도 함께 확인한다
-        if (!isActiveAndEnabled || !gameObject.activeInHierarchy) return;
-
-        returnRoutine = StartCoroutine(ReturnHomeIfLoose());
+        _homePosition = position;
+        _homeRotation = rotation;
     }
 
+    // 꽂히거나 잡힌 풍선을 빼서 제자리로 복귀 (되돌리기 버튼용)
+    public void ReturnHome()
+    {
+        if (!_grab.isSelected) return;
+
+        // 소켓은 재사용 대기를 hover에만 적용하므로, 소켓 레이어를 먼저 빼서 같은 소켓의 즉시 재선택 방지
+        _grab.interactionLayers = _returningLayers;
+        _grab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)_grab);
+    }
+
+    // 복귀 도중 다시 잡히면 복귀 중단과 레이어 복구
+    private void HandleSelectEntered(SelectEnterEventArgs args)
+    {
+        if (_returnRoutine != null)
+        {
+            StopCoroutine(_returnRoutine);
+            _returnRoutine = null;
+            _grab.interactionLayers = _originalLayers;
+        }
+    }
+
+    // 놓였을 때 제자리 복귀 시작
+    private void HandleSelectExited(SelectExitEventArgs args)
+    {
+        // 비활성화 도중에도 놓기 이벤트가 오고 이때 isActiveAndEnabled가 아직 true라서 실제 활성 상태까지 확인
+        if (!isActiveAndEnabled || !gameObject.activeInHierarchy) return;
+
+        _returnRoutine = StartCoroutine(ReturnHomeIfLoose());
+    }
+
+    // 잠시 기다린 뒤 아무도 잡지 않았으면 제자리로 이동
     private IEnumerator ReturnHomeIfLoose()
     {
-        // 손을 놓은 바로 다음에 소켓이 풍선을 잡을 수 있으므로 잠깐 기다림
-        yield return new WaitForSeconds(returnDelay);
+        // 놓은 직후 소켓이 잡을 시간 확보
+        yield return new WaitForSeconds(_returnDelay);
 
-        if (grab.isSelected)    // 그 사이 소켓(또는 다른 손)에 잡혔으면 돌아가지 않음
+        if (_grab.isSelected)
         {
-            returnRoutine = null;
+            _returnRoutine = null;
             yield break;
         }
 
-        rb.linearVelocity = Vector3.zero;
-        grab.interactionLayers = returningLayers;      // 돌아가는 길에 소켓에 걸리지 않게
-        rb.angularVelocity = Vector3.zero;
+        _rigidbody.linearVelocity = Vector3.zero;
+        // 복귀 중 다른 소켓에 걸리지 않도록 레이어 변경
+        _grab.interactionLayers = _returningLayers;
+        _rigidbody.angularVelocity = Vector3.zero;
 
-        while (Vector3.Distance(rb.position, homePosition) > 0.002f)
+        while (Vector3.Distance(_rigidbody.position, _homePosition) > ArriveDistance)
         {
-            Vector3 next = Vector3.MoveTowards(rb.position, homePosition, returnSpeed * Time.fixedDeltaTime);
-            rb.MovePosition(next);
-            rb.MoveRotation(Quaternion.RotateTowards(rb.rotation, homeRotation, 360f * Time.fixedDeltaTime));
+            Vector3 next = Vector3.MoveTowards(_rigidbody.position, _homePosition, _returnSpeed * Time.fixedDeltaTime);
+            _rigidbody.MovePosition(next);
+            _rigidbody.MoveRotation(Quaternion.RotateTowards(_rigidbody.rotation, _homeRotation, ReturnTurnSpeed * Time.fixedDeltaTime));
             yield return new WaitForFixedUpdate();
         }
 
-        rb.MovePosition(homePosition);
-        rb.MoveRotation(homeRotation);
-        grab.interactionLayers = originalLayers; // 집에 도착하면 다시 소켓에 꽂을 수 있게 복구
-        returnRoutine = null;
+        _rigidbody.MovePosition(_homePosition);
+        _rigidbody.MoveRotation(_homeRotation);
+        // 도착 후 다시 소켓에 꽂을 수 있도록 레이어 복구
+        _grab.interactionLayers = _originalLayers;
+        _returnRoutine = null;
     }
 }

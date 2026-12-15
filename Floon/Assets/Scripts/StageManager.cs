@@ -2,184 +2,138 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit.Interactables; // XRGrabInteractable, IXRSelectInteractable
-using UnityEngine.XR.Interaction.Toolkit.Interactors;   // XRSocketInteractor, IXRSelectInteractor
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
-// 스테이지 목록을 들고 있다가, 스테이지를 불러올 때
-// 풍선 정리 → 판 원위치 → 칸 열기/닫기 → 풍선 생성 → 목표 합 설정을 한 번에 처리하고,
-// 회수 연출이 끝나면 다음 스테이지로 넘어간다
+// 스테이지 불러오기와 클리어 후 다음 스테이지 진행
 public class StageManager : MonoBehaviour
 {
     [Header("스테이지")]
-    [SerializeField] private StageData[] stages;
-    [SerializeField] private int startStage = 0;          // 0 = 스테이지 1
-    [SerializeField] private float nextStageDelay = 1.5f; // 회수 연출 후 다음 스테이지까지 (초)
+    // 진행 순서대로의 스테이지 목록
+    [SerializeField] private StageData[] _stages;
+
+    // 시작 스테이지 번호 (0부터)
+    [SerializeField] private int _startStage = 0;
+
+    // 회수 연출 후 다음 스테이지까지 대기 시간(초)
+    [SerializeField] private float _nextStageDelay = 1.5f;
 
     [Header("연결")]
-    [SerializeField] private BalancePuzzle puzzle;
-    [SerializeField] private BoardGrid boardGrid;         // Board/Cells
-    [SerializeField] private ClearSequence clearSequence;
-    [SerializeField] private Transform leftArea;
-    [SerializeField] private Transform rightArea;
-    [SerializeField] private Balloon balloonPrefab;       // Prefabs/Balloon
+    // 균형 판정
+    [SerializeField] private BalancePuzzle _puzzle;
 
-    [Header("풍선 색")]
-    [SerializeField] private Material lift1Material;      // 1: 흰색
-    [SerializeField] private Material lift2Material;      // 2: 민트
-    [SerializeField] private Material lift3PlusMaterial;  // 3 이상: 라임
+    // 칸 배치(Board/Cells)
+    [SerializeField] private BoardGrid _boardGrid;
 
-    [Header("풍선 배치 간격 (m)")]
-    [SerializeField] private float spacingX = 0.13f;      // 구역 안에서 바깥쪽으로
-    [SerializeField] private float spacingY = 0.13f;      // 위로
-    [SerializeField] private float depthOffset = 0.08f;   // 두 번째 열을 살짝 뒤로
+    // 회수 연출
+    [SerializeField] private ClearSequence _clearSequence;
+
+    // 풍선 생성·정리
+    [SerializeField] private BalloonSpawner _balloonSpawner;
 
     [Header("UI")]
-    [SerializeField] private TMP_Text stageText;          // ControlPanel의 스테이지 표시
+    // 스테이지 이름 표시 텍스트(ControlPanel)
+    [SerializeField] private TMP_Text _stageText;
 
-    private readonly List<Balloon> spawned = new List<Balloon>();
-    private int currentIndex = -1;
+    [Header("마지막 연출")]
+    // 모든 스테이지 완료 효과 (없으면 비워 둠)
+    [SerializeField] private ParticleSystem _finalEffect;
+
+    // 모든 스테이지 완료 소리 (없으면 비워 둠)
+    [SerializeField] private AudioSource _finalSound;
+
+    private int _currentIndex = -1;
 
     private void OnEnable()
     {
-        clearSequence.Completed += OnStageCleared;
+        _clearSequence.OnCompleted += HandleCompleted;
     }
+
+    private void Start() => LoadStage(_startStage);
 
     private void OnDisable()
     {
-        clearSequence.Completed -= OnStageCleared;
+        _clearSequence.OnCompleted -= HandleCompleted;
     }
 
-    private void Start()
-    {
-        LoadStage(startStage);
-    }
-
+    // 스테이지 불러오기 (풍선 정리 → 판 원위치 → 칸 열기·닫기 → 풍선 생성 → 목표 합)
     public void LoadStage(int index)
     {
-        if (stages == null || stages.Length == 0) return;
+        if (_stages == null || _stages.Length == 0) return;
 
-        StopAllCoroutines();                                // 대기 중인 "다음 스테이지"가 있으면 취소
-        currentIndex = Mathf.Clamp(index, 0, stages.Length - 1);
-        StageData stage = stages[currentIndex];
+        // 대기 중인 다음 스테이지 진행 취소
+        StopAllCoroutines();
+        _currentIndex = Mathf.Clamp(index, 0, _stages.Length - 1);
+        StageData stage = _stages[_currentIndex];
 
-        ClearBalloons();                                    // ① 이전 풍선 정리 (소켓에서도 빠짐)
-        clearSequence.ResetBoard();                         // ② 판 원위치
-        boardGrid.ApplyStage(stage.openCells);              // ③ 칸 열기/닫기
-        SpawnBalloons(stage.balloonLifts);                  // ④ 풍선 생성
-        puzzle.SetRequiredLift(stage.RequiredLift);         // ⑤ 목표 합
+        _balloonSpawner.Clear();
+        _clearSequence.ResetBoard();
+        _boardGrid.ApplyStage(stage.OpenCells);
+        _balloonSpawner.Spawn(stage.BalloonLifts);
+        _puzzle.SetRequiredLift(stage.RequiredLift);
 
-        if (stageText != null)
+        if (_stageText != null)
         {
-            stageText.text = $"{stage.stageName} ({currentIndex + 1}/{stages.Length})";
+            _stageText.text = $"{stage.StageName} ({_currentIndex + 1}/{_stages.Length})";
         }
     }
 
-    // ControlPanel 버튼에서 호출
-    public void NextStage() => LoadStage(currentIndex + 1);
-    public void PreviousStage() => LoadStage(currentIndex - 1);
+    // 다음 스테이지 불러오기
+    public void NextStage() => LoadStage(_currentIndex + 1);
 
-    // 꽂혀 있거나 잡혀 있는 풍선을 모두 놓게 해서 제자리로 돌려보낸다 (되돌리기 버튼)
-    public void ResetBalloons()
-    {
-        foreach (Balloon balloon in spawned)
-        {
-            if (balloon == null) continue; // 이미 파괴된 풍선은 건너뜀
-            XRGrabInteractable grab = balloon.GetComponent<XRGrabInteractable>();
-            if (grab.isSelected)
-            {
-                grab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)grab);
-            }
-        }
-    }
+    // 이전 스테이지 불러오기
+    public void PreviousStage() => LoadStage(_currentIndex - 1);
 
-    private void OnStageCleared()
-    {
-        StartCoroutine(GoNextAfterDelay());
-    }
+    // 꽂히거나 잡힌 풍선 전체 제자리 복귀
+    public void ResetBalloons() => _balloonSpawner.ReturnAllHome();
 
+    // 회수 연출 완료 시 다음 스테이지 진행 예약
+    private void HandleCompleted() => StartCoroutine(GoNextAfterDelay());
+
+    // 대기 후 다음 스테이지 진행 또는 마지막 연출
     private IEnumerator GoNextAfterDelay()
     {
-        yield return new WaitForSeconds(nextStageDelay);
+        yield return new WaitForSeconds(_nextStageDelay);
 
-        // 기다리는 동안 풍선을 뽑아 균형이 깨졌으면 넘어가지 않는다
-        if (!puzzle.IsSolved) yield break;
+        // 대기 중 풍선을 빼서 균형이 깨지면 진행 취소
+        if (!_puzzle.IsSolved) yield break;
 
-        if (currentIndex < stages.Length - 1)
+        if (_currentIndex < _stages.Length - 1)
         {
             NextStage();
         }
-        else if (stageText != null)
+        else
         {
-            stageText.text = "모든 화물 회수 완료!";
+            if (_stageText != null) _stageText.text = "모든 화물 회수 완료!";
+            if (_finalEffect != null) _finalEffect.Play();
+            if (_finalSound != null) _finalSound.Play();
         }
     }
 
-    private void ClearBalloons()
-    {
-        foreach (Balloon balloon in spawned)
-        {
-            if (balloon == null) continue;
-            balloon.gameObject.SetActive(false); // 끄는 순간 소켓·손에서 바로 빠진다
-            Destroy(balloon.gameObject);
-        }
-
-        spawned.Clear();
-    }
-
-    private void SpawnBalloons(int[] lifts)
-    {
-        int leftCount = 0;
-        int rightCount = 0;
-
-        for (int i = 0; i < lifts.Length; i++)
-        {
-            bool toLeft = i % 2 == 0;                  // 왼쪽, 오른쪽 번갈아
-            Transform area = toLeft ? leftArea : rightArea;
-            int order = toLeft ? leftCount++ : rightCount++;
-            float outward = toLeft ? -1f : 1f;         // 판에서 멀어지는 방향
-
-            int column = order % 2;                    // 0: 안쪽 열, 1: 바깥쪽 열
-            int row = order / 2;                       // 위로 쌓이는 줄
-            Vector3 local = new Vector3(outward * column * spacingX, row * spacingY, column * depthOffset);
-            Vector3 position = area.TransformPoint(local);
-
-            Balloon balloon = Instantiate(balloonPrefab, position, area.rotation, area);
-            balloon.name = $"Balloon_{lifts[i]}_{i}";
-            balloon.SetLift(lifts[i]);
-            balloon.SetMaterial(MaterialFor(lifts[i]));
-            balloon.GetComponent<BalloonFloat>().SetHome(position, area.rotation);
-            spawned.Add(balloon);
-        }
-    }
-
-    private Material MaterialFor(int lift)
-    {
-        if (lift == 1) return lift1Material;
-        if (lift == 2) return lift2Material;
-        return lift3PlusMaterial;
-    }
-
-    // 테스트용: 실행 중 인스펙터 ⋮ 메뉴에서 현재 스테이지의 정답을 자동으로 꽂는다
+    // 현재 스테이지 정답 자동 배치 (테스트용, 실행 중 Inspector 메뉴)
     [ContextMenu("정답 채우기 (테스트용)")]
     private void FillSolution()
     {
-        if (!Application.isPlaying || currentIndex < 0) return;
+        if (!Application.isPlaying || _currentIndex < 0) return;
 
-        LoadStage(currentIndex); // 새로 시작해서 모든 소켓을 비운다
-        StageData stage = stages[currentIndex];
-        List<Balloon> remaining = new List<Balloon>(spawned);
+        // 모든 소켓을 비운 상태에서 시작
+        LoadStage(_currentIndex);
+        StageData stage = _stages[_currentIndex];
+        var remaining = new List<Balloon>(_balloonSpawner.Balloons);
 
-        foreach (StageData.Placement placement in stage.solution)
+        foreach (StageData.Placement placement in stage.Solution)
         {
-            Balloon balloon = remaining.Find(b => b.Lift == placement.lift);
-            BalanceSlot slot = boardGrid.FindSlot(placement.cell);
+            Balloon balloon = remaining.Find(b => b.Lift == placement.Lift);
+            BalanceSlot slot = _boardGrid.FindSlot(placement.Cell);
             if (balloon == null || slot == null)
             {
-                Debug.LogWarning($"정답 채우기 실패: 칸 {placement.cell}, 부력 {placement.lift}");
+                Debug.LogWarning($"정답 채우기 실패: 칸 {placement.Cell}, 부력 {placement.Lift}");
                 continue;
             }
 
             remaining.Remove(balloon);
+            // 가장 가까운 칸만 받는 소켓 필터를 통과하도록 목표 칸 위치로 먼저 이동
+            balloon.transform.position = slot.transform.position;
             XRGrabInteractable grab = balloon.GetComponent<XRGrabInteractable>();
             XRSocketInteractor socket = slot.GetComponent<XRSocketInteractor>();
             grab.interactionManager.SelectEnter((IXRSelectInteractor)socket, (IXRSelectInteractable)grab);

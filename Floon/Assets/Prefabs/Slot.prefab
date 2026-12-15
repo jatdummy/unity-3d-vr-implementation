@@ -116,8 +116,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7993609f665c97446a5c9ba6ac99143c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BalanceSlot
-  gridPos: {x: 0, y: 0}
-  insertSound: {fileID: 53839674109036872}
+  _gridPos: {x: 0, y: 0}
+  _insertSound: {fileID: 53839674109036872}
 --- !u!82 &53839674109036872
 AudioSource:
   m_ObjectHideFlags: 0
@@ -129,7 +129,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: a45cabde7f16ffc459e1fb5251a5f2e7, type: 3}
+  m_Resource: {fileID: 8300000, guid: ca39fd4723ef2bb4dade11de5d11e979, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1

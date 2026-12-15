@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 526ca854aec921b458f461e11741fa6e, type: 3}
   m_Name: Stage10
   m_EditorClassIdentifier: Assembly-CSharp::StageData
-  stageName: "\uD654\uC0B4\uD45C"
-  openCells:
+  _stageName: "\uD654\uC0B4\uD45C"
+  _openCells:
   - {x: 2, y: 0}
   - {x: 1, y: 1}
   - {x: 2, y: 1}
@@ -23,19 +23,19 @@ MonoBehaviour:
   - {x: 4, y: 2}
   - {x: 2, y: 3}
   - {x: 2, y: 4}
-  balloonLifts: 02000000020000000300000001000000020000000100000006000000
-  solution:
-  - cell: {x: 2, y: 0}
-    lift: 3
-  - cell: {x: 1, y: 1}
-    lift: 2
-  - cell: {x: 3, y: 1}
-    lift: 2
-  - cell: {x: 0, y: 2}
-    lift: 1
-  - cell: {x: 4, y: 2}
-    lift: 1
-  - cell: {x: 2, y: 3}
-    lift: 6
-  - cell: {x: 2, y: 4}
-    lift: 2
+  _balloonLifts: 02000000020000000300000001000000020000000100000006000000
+  _solution:
+  - _cell: {x: 2, y: 0}
+    _lift: 3
+  - _cell: {x: 1, y: 1}
+    _lift: 2
+  - _cell: {x: 3, y: 1}
+    _lift: 2
+  - _cell: {x: 0, y: 2}
+    _lift: 1
+  - _cell: {x: 4, y: 2}
+    _lift: 1
+  - _cell: {x: 2, y: 3}
+    _lift: 6
+  - _cell: {x: 2, y: 4}
+    _lift: 2

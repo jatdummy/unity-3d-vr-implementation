@@ -1,98 +1,105 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 
-// 판의 모든 칸(BalanceSlot)을 지켜보다가, 풍선이 꽂히거나 빠질 때마다
-// 부력 합계와 가로·세로 토크를 다시 계산해서 균형(클리어)을 판정한다
+// 칸에 꽂힌 풍선의 부력 합계·토크 계산과 균형 판정
 public class BalancePuzzle : MonoBehaviour
 {
-    [SerializeField] private int requiredLift = 3;   // 목표 합 (스테이지 1: 풍선 1 + 2)
-    [SerializeField] private UnityEvent onSolved;     // 균형이 맞은 순간 (효과음, 연출 연결용)
+    // 목표 부력 합
+    [SerializeField] private int _requiredLift = 3;
 
-    private static readonly Vector2Int Center = new Vector2Int(2, 2); // 5x5 판의 가운데 칸
-    private BalanceSlot[] slots;
+    // 균형 완성 순간 알림(Inspector 연결용)
+    [SerializeField] private UnityEvent _onSolved;
 
-    public int TotalLift { get; private set; }        // 지금 꽂힌 풍선 숫자의 합
-    public int RequiredLift => requiredLift;
-    public Vector2Int Torque { get; private set; }    // x: +면 오른쪽이 더 들림 / y: +면 가까운 쪽이 더 들림
+    private BalanceSlot[] _slots;
+
+    // 지금 꽂힌 풍선의 부력 합
+    public int TotalLift { get; private set; }
+
+    public int RequiredLift => _requiredLift;
+
+    // 가로·세로 토크 (x +: 오른쪽이 들림, y +: 가까운 쪽이 들림)
+    public Vector2Int Torque { get; private set; }
+
     public bool IsSolved { get; private set; }
 
-    // 합계 UI와 기울기 연출이 구독해서 화면을 갱신하는 데 사용
-    public event Action StateChanged;
+    // 합계·토크·균형 상태 변경 알림
+    public event Action OnStateChanged;
 
     private void Awake()
     {
-        // PuzzleRoot 아래의 모든 칸을 자동으로 찾는다 (칸마다 연결할 필요 없음)
-        slots = GetComponentsInChildren<BalanceSlot>(true);
+        // 꺼진 칸까지 포함한 PuzzleRoot 아래 모든 칸 수집
+        _slots = GetComponentsInChildren<BalanceSlot>(true);
     }
 
     private void OnEnable()
     {
-        foreach (BalanceSlot slot in slots)
+        foreach (BalanceSlot slot in _slots)
         {
-            slot.Changed += OnSlotChanged;
+            slot.OnBalloonChanged += HandleBalloonChanged;
         }
     }
+
+    private void Start() => Recalculate();
 
     private void OnDisable()
     {
-        foreach (BalanceSlot slot in slots)
+        foreach (BalanceSlot slot in _slots)
         {
-            slot.Changed -= OnSlotChanged;
+            slot.OnBalloonChanged -= HandleBalloonChanged;
         }
     }
 
-    private void Start()
-    {
-        Recalculate(); // 시작 상태(아무것도 안 꽂힘)를 한 번 계산해 둔다
-    }
-
-    private void OnSlotChanged(BalanceSlot slot)
-    {
-        Recalculate();
-    }
+    // 스테이지 변경 시 목표 합 교체와 판정 초기화
     public void SetRequiredLift(int value)
     {
-        requiredLift = value;
+        _requiredLift = value;
+        // 이전 스테이지의 클리어 상태가 남으면 새 성공을 감지하지 못하는 문제 방지
         IsSolved = false;
         Recalculate();
     }
 
+    // 부력 합계와 토크 재계산, 균형 상태 갱신
     public void Recalculate()
     {
         int total = 0;
         Vector2Int torque = Vector2Int.zero;
 
-        foreach (BalanceSlot slot in slots)
+        foreach (BalanceSlot slot in _slots)
         {
             if (slot.Current == null) continue;
 
             int lift = slot.Current.Lift;
-            Vector2Int offset = slot.GridPos - Center; // 가운데에서의 거리 (-2 ~ +2)
+            // 가운데 칸 기준 거리(-2 ~ +2)
+            Vector2Int offset = slot.GridPos - BoardGrid.Center;
 
             total += lift;
-            torque += offset * lift;                   // 힘 × 거리
+            // 힘 × 거리
+            torque += offset * lift;
         }
 
         TotalLift = total;
         Torque = torque;
 
-        bool solved = total == requiredLift && torque == Vector2Int.zero;
-        GameLog.Info($"[BalancePuzzle] 부력 합 {total}/{requiredLift}, 가로 토크 {torque.x}, 세로 토크 {torque.y}");
+        bool isBalanced = total == _requiredLift && torque == Vector2Int.zero;
+        GameLog.Info($"[BalancePuzzle] 부력 합 {total}/{_requiredLift}, 가로 토크 {torque.x}, 세로 토크 {torque.y}");
 
         // 상태가 바뀌는 순간에만 알림
-        if (solved && !IsSolved)
+        if (isBalanced && !IsSolved)
         {
             IsSolved = true;
             GameLog.Info("[BalancePuzzle] 균형 완성! 회수 성공");
-            onSolved?.Invoke();
+            _onSolved?.Invoke();
         }
-        else if (!solved && IsSolved)
+        else if (!isBalanced && IsSolved)
         {
             IsSolved = false;
             GameLog.Info("[BalancePuzzle] 균형이 깨짐");
         }
 
-        StateChanged?.Invoke();
+        OnStateChanged?.Invoke();
     }
+
+    // 칸의 풍선 변화 시 재계산
+    private void HandleBalloonChanged(BalanceSlot slot) => Recalculate();
 }

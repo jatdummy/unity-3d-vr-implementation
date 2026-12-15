@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 526ca854aec921b458f461e11741fa6e, type: 3}
   m_Name: Stage13
   m_EditorClassIdentifier: Assembly-CSharp::StageData
-  stageName: "\u3137\uC790 \uD504\uB808\uC784"
-  openCells:
+  _stageName: "\u3137\uC790 \uD504\uB808\uC784"
+  _openCells:
   - {x: 1, y: 0}
   - {x: 2, y: 0}
   - {x: 3, y: 0}
@@ -26,27 +26,27 @@ MonoBehaviour:
   - {x: 2, y: 3}
   - {x: 3, y: 3}
   - {x: 4, y: 3}
-  balloonLifts: 0600000001000000020000000200000001000000030000000100000001000000010000000300000001000000
-  solution:
-  - cell: {x: 1, y: 0}
-    lift: 3
-  - cell: {x: 2, y: 0}
-    lift: 1
-  - cell: {x: 3, y: 0}
-    lift: 1
-  - cell: {x: 1, y: 1}
-    lift: 1
-  - cell: {x: 4, y: 1}
-    lift: 1
-  - cell: {x: 1, y: 2}
-    lift: 2
-  - cell: {x: 4, y: 2}
-    lift: 1
-  - cell: {x: 1, y: 3}
-    lift: 6
-  - cell: {x: 2, y: 3}
-    lift: 2
-  - cell: {x: 3, y: 3}
-    lift: 1
-  - cell: {x: 4, y: 3}
-    lift: 3
+  _balloonLifts: 0600000001000000020000000200000001000000030000000100000001000000010000000300000001000000
+  _solution:
+  - _cell: {x: 1, y: 0}
+    _lift: 3
+  - _cell: {x: 2, y: 0}
+    _lift: 1
+  - _cell: {x: 3, y: 0}
+    _lift: 1
+  - _cell: {x: 1, y: 1}
+    _lift: 1
+  - _cell: {x: 4, y: 1}
+    _lift: 1
+  - _cell: {x: 1, y: 2}
+    _lift: 2
+  - _cell: {x: 4, y: 2}
+    _lift: 1
+  - _cell: {x: 1, y: 3}
+    _lift: 6
+  - _cell: {x: 2, y: 3}
+    _lift: 2
+  - _cell: {x: 3, y: 3}
+    _lift: 1
+  - _cell: {x: 4, y: 3}
+    _lift: 3

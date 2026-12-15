@@ -1,45 +1,46 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
 
-// 풍선 한 개의 부력 숫자를 들고 있고, 그 숫자를 라벨에 표시
+// 풍선 하나의 부력 숫자와 라벨 표시
 public class Balloon : MonoBehaviour
 {
-    // 풍선 숫자
-    [SerializeField] private int lift = 1;
-    [SerializeField] private TMP_Text label;
-    [SerializeField] private Renderer bodyRenderer;  // 색을 바꿀 대상
+    // 부력 숫자
+    [SerializeField] private int _lift = 1;
 
-    public int Lift => lift;
+    // 부력 숫자 라벨
+    [SerializeField] private TMP_Text _label;
 
-    private void Awake()
-    {
-        RefreshLabel();
-    }
+    // 색을 바꿀 풍선 몸체 렌더러
+    [SerializeField] private Renderer _bodyRenderer;
 
-    private void OnValidate()
-    {
-        RefreshLabel();
-    }
+    public int Lift => _lift;
 
-    // 스테이지 데이터로 풍선을 만들 때 숫자를 정해 줌
+    private void Awake() => RefreshLabel();
+
+    private void OnValidate() => RefreshLabel();
+
+    // 부력 숫자 설정과 라벨 갱신
     public void SetLift(int value)
     {
-        lift = value;
+        _lift = value;
         RefreshLabel();
     }
 
+    // 풍선 몸체 머티리얼 교체
     public void SetMaterial(Material material)
     {
-        if (bodyRenderer != null)
+        if (_bodyRenderer != null)
         {
-            bodyRenderer.sharedMaterial = material;
+            _bodyRenderer.sharedMaterial = material;
         }
     }
+
+    // 라벨에 부력 숫자 표시
     private void RefreshLabel()
     {
-        if (label != null)
+        if (_label != null)
         {
-            label.text = lift.ToString();
+            _label.text = _lift.ToString();
         }
     }
 }

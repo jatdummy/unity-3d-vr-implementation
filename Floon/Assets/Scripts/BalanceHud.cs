@@ -1,74 +1,95 @@
 using TMPro;
 using UnityEngine;
 
-// 판 위에 부력 합계(예: 3 / 3)와 안내 문구, 가로 / 세로 균형 게이지 표시
+// 부력 합계, 안내 문구, 가로·세로 균형 게이지 표시
 public class BalanceHud : MonoBehaviour
 {
-    [SerializeField] private BalancePuzzle puzzle;
+    // 상태를 읽을 균형 판정
+    [SerializeField] private BalancePuzzle _puzzle;
 
     [Header("글자")]
-    [SerializeField] private TMP_Text liftText;
-    [SerializeField] private TMP_Text statusText;          // 지금 상태 안내
-    [SerializeField] private Color normalColor = Color.white;
-    [SerializeField] private Color okColor = new Color(0.79f, 0.93f, 0.24f); // 라임
+    // 부력 합계 텍스트
+    [SerializeField] private TMP_Text _liftText;
+
+    // 현재 상태 안내 텍스트
+    [SerializeField] private TMP_Text _statusText;
+
+    // 합계 기본 색
+    [SerializeField] private Color _normalColor = Color.white;
+
+    // 목표 합 도달 시 색
+    [SerializeField] private Color _okColor = new(0.79f, 0.93f, 0.24f);
 
     [Header("균형 게이지")]
-    [SerializeField] private Transform markerX;
-    [SerializeField] private Transform markerY;
-    [SerializeField] private float gaugeHalfLength = 0.3f; // 게이지 막대 절반 길이 (m)
-    [SerializeField] private int gaugeMaxTorque = 4;       // 표시점이 게이지 끝에 닿는 토크
-    [SerializeField] private Material markerWarn;          // 기울어짐 (주황)
-    [SerializeField] private Material markerOk;            // 균형 (초록)
+    // 가로 균형 표시점
+    [SerializeField] private Transform _markerX;
 
-    private Renderer markerXRenderer;
-    private Renderer markerYRenderer;
+    // 세로 균형 표시점
+    [SerializeField] private Transform _markerY;
+
+    // 게이지 막대 절반 길이
+    [SerializeField] private float _gaugeHalfLength = 0.3f;
+
+    // 표시점이 게이지 끝에 닿는 토크
+    [SerializeField] private int _gaugeMaxTorque = 4;
+
+    // 기울어짐 표시 머티리얼
+    [SerializeField] private Material _markerWarn;
+
+    // 균형 표시 머티리얼
+    [SerializeField] private Material _markerOk;
+
+    private Renderer _markerXRenderer;
+    private Renderer _markerYRenderer;
 
     private void Awake()
     {
-        markerXRenderer = markerX.GetComponent<Renderer>();
-        markerYRenderer = markerY.GetComponent<Renderer>();
+        _markerXRenderer = _markerX.GetComponent<Renderer>();
+        _markerYRenderer = _markerY.GetComponent<Renderer>();
     }
 
     private void OnEnable()
     {
-        puzzle.StateChanged += Refresh;
+        _puzzle.OnStateChanged += HandleStateChanged;
     }
 
     private void OnDisable()
     {
-        puzzle.StateChanged -= Refresh;
+        _puzzle.OnStateChanged -= HandleStateChanged;
     }
 
-    private void Refresh()
+    // 합계, 게이지, 안내 문구 갱신
+    private void HandleStateChanged()
     {
-        int total = puzzle.TotalLift;
-        int required = puzzle.RequiredLift;
-        Vector2Int torque = puzzle.Torque;
+        int total = _puzzle.TotalLift;
+        int required = _puzzle.RequiredLift;
+        Vector2Int torque = _puzzle.Torque;
         bool hasBalloon = total > 0;
 
-        // 합계: 목표에 도달하면 라임색
-        liftText.text = $"{total} / {required}";
-        liftText.color = total == required ? okColor : normalColor;
+        _liftText.text = $"{total} / {required}";
+        _liftText.color = total == required ? _okColor : _normalColor;
 
-        // 게이지: 더 들린 쪽으로 표시점이 움직인다
-        markerX.localPosition = new Vector3(ToGauge(torque.x), 0f, 0f);
-        markerY.localPosition = new Vector3(0f, 0f, -ToGauge(torque.y)); // +면 가까운 쪽(-Z)
-        markerXRenderer.sharedMaterial = hasBalloon && torque.x == 0 ? markerOk : markerWarn;
-        markerYRenderer.sharedMaterial = hasBalloon && torque.y == 0 ? markerOk : markerWarn;
+        _markerX.localPosition = new Vector3(GetGaugePosition(torque.x), 0f, 0f);
+        // 세로 토크 +는 가까운 쪽(-Z)
+        _markerY.localPosition = new Vector3(0f, 0f, -GetGaugePosition(torque.y));
+        // 풍선이 하나도 없을 때의 균형 표시 방지
+        _markerXRenderer.sharedMaterial = hasBalloon && torque.x == 0 ? _markerOk : _markerWarn;
+        _markerYRenderer.sharedMaterial = hasBalloon && torque.y == 0 ? _markerOk : _markerWarn;
 
-        statusText.text = BuildStatus(total, required, torque);
+        _statusText.text = BuildStatus(total, required, torque);
     }
 
-    // 토크 값을 게이지 위의 위치(m)로 바꾼다. 범위를 넘으면 끝에 붙는다
-    private float ToGauge(int torque)
+    // 토크를 게이지 위 위치(m)로 변환, 범위 밖은 끝에 고정
+    private float GetGaugePosition(int torque)
     {
-        int clamped = Mathf.Clamp(torque, -gaugeMaxTorque, gaugeMaxTorque);
-        return (float)clamped / gaugeMaxTorque * gaugeHalfLength;
+        int clamped = Mathf.Clamp(torque, -_gaugeMaxTorque, _gaugeMaxTorque);
+        return (float)clamped / _gaugeMaxTorque * _gaugeHalfLength;
     }
 
+    // 현재 상태 안내 문구 생성
     private string BuildStatus(int total, int required, Vector2Int torque)
     {
-        if (puzzle.IsSolved) return "균형 완성! 화물을 회수합니다";
+        if (_puzzle.IsSolved) return "균형 완성! 화물을 회수합니다";
         if (total == 0) return "풍선을 잡아 빛나는 칸에 꽂으세요";
 
         if (torque != Vector2Int.zero)

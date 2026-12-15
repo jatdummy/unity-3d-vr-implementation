@@ -2,102 +2,157 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-// 균형이 완성되면 잠깐 뒤 판(화물)을 위로 띄워 올리는 회수 연출을 하고,
-// 연출이 끝나면 Completed 이벤트로 알린다 (8단계에서 다음 스테이지로 넘어갈 때 사용)
+// 균형 완성 시 판이 떠오르는 회수 연출과 완료 알림
 public class ClearSequence : MonoBehaviour
 {
-    [SerializeField] private BalancePuzzle puzzle;
-    [SerializeField] private Transform board;             // 떠오를 대상 (PuzzleRoot/Board)
-    [SerializeField] private float startDelay = 0.6f;     // 균형이 맞은 뒤 잠깐 보여 주는 시간 (초)
-    [SerializeField] private float riseHeight = 0.35f;    // 떠오르는 높이 (m)
-    [SerializeField] private float riseDuration = 1.6f;   // 떠오르는 시간 (초)
-    [SerializeField] private AudioSource clearSound;      // 없으면 비워 둠
-    [SerializeField] private ParticleSystem clearEffect;  // 없으면 비워 둠
-    [SerializeField] private GameObject clearLabel;       // "회수 성공!" 텍스트
+    // 상태를 읽을 균형 판정
+    [SerializeField] private BalancePuzzle _puzzle;
 
-    public event Action Completed;
+    // 떠오를 판
+    [SerializeField] private Transform _board;
 
-    private Vector3 boardStartPosition;
-    private Coroutine routine;
-    private bool hasRisen;                                // 다 떠오른 상태인지
+    // 균형 완성 후 잠시 보여 주는 시간
+    [SerializeField] private float _startDelay = 0.6f;
+
+    // 떠오르는 높이(m)
+    [SerializeField] private float _riseHeight = 0.35f;
+
+    // 떠오르는 시간(초)
+    [SerializeField] private float _riseDuration = 1.6f;
+
+    // 균형이 깨졌을 때 내려오는 시간
+    [SerializeField] private float _lowerDuration = 0.8f;
+
+    // 회수 효과음
+    [SerializeField] private AudioSource _clearSound;
+
+    // 회수 파티클
+    [SerializeField] private ParticleSystem _clearEffect;
+
+    // 텍스트
+    [SerializeField] private GameObject _clearLabel;
+
+    private Vector3 _boardStartPosition;
+    private Coroutine _routine;
+
+    // 다 떠오른 상태 여부
+    private bool _hasRisen;
+
+    // 회수 연출 완료 알림
+    public event Action OnCompleted;
 
     private void Awake()
     {
-        boardStartPosition = board.localPosition;
-        if (clearLabel != null) clearLabel.SetActive(false);
+        _boardStartPosition = _board.localPosition;
+        if (_clearLabel != null) _clearLabel.SetActive(false);
     }
 
     private void OnEnable()
     {
-        puzzle.StateChanged += OnStateChanged;
+        _puzzle.OnStateChanged += HandleStateChanged;
     }
 
     private void OnDisable()
     {
-        puzzle.StateChanged -= OnStateChanged;
+        _puzzle.OnStateChanged -= HandleStateChanged;
+
+        // 꺼지면 코루틴도 멈추므로 다시 켰을 때 연출이 시작되도록 핸들 정리
+        if (_routine != null)
+        {
+            StopCoroutine(_routine);
+            _routine = null;
+        }
     }
 
-    private void OnStateChanged()
+    // 판 즉시 원위치 (새 스테이지 시작용)
+    public void ResetBoard()
     {
-        if (puzzle.IsSolved)
+        if (_routine != null)
         {
-            if (routine == null && !hasRisen) routine = StartCoroutine(PlayClear());
+            StopCoroutine(_routine);
+            _routine = null;
         }
-        else if (routine == null && hasRisen)
+
+        _board.localPosition = _boardStartPosition;
+        _hasRisen = false;
+        if (_clearLabel != null) _clearLabel.SetActive(false);
+    }
+
+    // 균형 완성 시 회수 시작, 회수 후 균형이 깨지면 하강
+    private void HandleStateChanged()
+    {
+        if (_puzzle.IsSolved)
         {
-            ResetBoard(); // 회수가 끝난 뒤 풍선을 빼면 판을 내린다
+            if (_routine == null && !_hasRisen) _routine = StartCoroutine(PlayClear());
+        }
+        else if (_routine == null && _hasRisen)
+        {
+            _routine = StartCoroutine(LowerBoard());
         }
     }
 
+    // 잠시 기다린 뒤 효과 재생과 판 상승, 완료 알림
     private IEnumerator PlayClear()
     {
-        yield return new WaitForSeconds(startDelay);
+        yield return new WaitForSeconds(_startDelay);
 
-        if (!puzzle.IsSolved) // 기다리는 사이 풍선을 빼면 취소
+        // 기다리는 사이 균형이 깨지면 취소
+        if (!_puzzle.IsSolved)
         {
-            routine = null;
+            _routine = null;
             yield break;
         }
 
-        if (clearSound != null) clearSound.Play();
-        if (clearEffect != null) clearEffect.Play();
-        if (clearLabel != null) clearLabel.SetActive(true);
+        if (_clearSound != null) _clearSound.Play();
+        if (_clearEffect != null) _clearEffect.Play();
+        if (_clearLabel != null) _clearLabel.SetActive(true);
 
-        Vector3 from = boardStartPosition;
-        Vector3 to = boardStartPosition + Vector3.up * riseHeight;
+        Vector3 from = _boardStartPosition;
+        Vector3 to = _boardStartPosition + Vector3.up * _riseHeight;
         float elapsed = 0f;
 
-        while (elapsed < riseDuration)
+        while (elapsed < _riseDuration)
         {
-            if (!puzzle.IsSolved) // 떠오르는 도중에 풍선을 빼면 취소하고 원위치
+            // 떠오르는 도중 균형이 깨지면 현재 높이에서 하강
+            if (!_puzzle.IsSolved)
             {
-                routine = null;
-                ResetBoard();
+                _routine = StartCoroutine(LowerBoard());
                 yield break;
             }
 
             elapsed += Time.deltaTime;
-            float t = Mathf.SmoothStep(0f, 1f, elapsed / riseDuration); // 천천히 출발, 천천히 멈춤
-            board.localPosition = Vector3.Lerp(from, to, t);
+            // 천천히 출발, 천천히 멈춤
+            float progress = Mathf.SmoothStep(0f, 1f, elapsed / _riseDuration);
+            _board.localPosition = Vector3.Lerp(from, to, progress);
             yield return null;
         }
 
-        routine = null;
-        hasRisen = true;
-        Completed?.Invoke();
+        _routine = null;
+        _hasRisen = true;
+        OnCompleted?.Invoke();
     }
 
-    // 8단계에서 새 스테이지를 시작할 때 판을 제자리로 돌려놓는다
-    public void ResetBoard()
+    // 판을 현재 높이에서 제자리까지 하강
+    private IEnumerator LowerBoard()
     {
-        if (routine != null)
+        if (_clearLabel != null) _clearLabel.SetActive(false);
+
+        Vector3 from = _board.localPosition;
+        float elapsed = 0f;
+
+        while (elapsed < _lowerDuration)
         {
-            StopCoroutine(routine);
-            routine = null;
+            elapsed += Time.deltaTime;
+            float progress = Mathf.SmoothStep(0f, 1f, elapsed / _lowerDuration);
+            _board.localPosition = Vector3.Lerp(from, _boardStartPosition, progress);
+            yield return null;
         }
 
-        board.localPosition = boardStartPosition;
-        hasRisen = false;
-        if (clearLabel != null) clearLabel.SetActive(false);
+        _board.localPosition = _boardStartPosition;
+        _hasRisen = false;
+        _routine = null;
+
+        // 내려오는 사이 다시 균형이 맞으면 회수 재시작
+        if (_puzzle.IsSolved) _routine = StartCoroutine(PlayClear());
     }
 }

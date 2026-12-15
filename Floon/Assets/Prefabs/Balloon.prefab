@@ -285,6 +285,7 @@ GameObject:
   - component: {fileID: 242380626343809046}
   - component: {fileID: 6700166956046996796}
   - component: {fileID: 2095434098549400033}
+  - component: {fileID: 6744018890159387428}
   m_Layer: 0
   m_Name: Balloon
   m_TagString: Untagged
@@ -497,9 +498,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef0de650fa0f3c345b305a575019cb74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Balloon
-  lift: 1
-  label: {fileID: 5457092500467829457}
-  bodyRenderer: {fileID: 5731510511641944334}
+  _lift: 1
+  _label: {fileID: 5457092500467829457}
+  _bodyRenderer: {fileID: 5731510511641944334}
 --- !u!114 &2095434098549400033
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -512,11 +513,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ff23d968a977ab40bc999724e7af51a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BalloonFloat
-  body: {fileID: 4772557283172089375}
-  bobHeight: 0.01
-  bobSpeed: 1.3
-  returnDelay: 0.2
-  returnSpeed: 1.5
+  _body: {fileID: 4772557283172089375}
+  _bobHeight: 0.01
+  _bobSpeed: 1.3
+  _returnDelay: 0.2
+  _returnSpeed: 1.5
+--- !u!114 &6744018890159387428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5068371673792218648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 188b3a98eb3da8e4a971721d8447ac6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BalloonHover
+  _body: {fileID: 4772557283172089375}
+  _hoverScale: 1.12
+  _scaleSpeed: 12
 --- !u!1 &7245432497687793647
 GameObject:
   m_ObjectHideFlags: 0
